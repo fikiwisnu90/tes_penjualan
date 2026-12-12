@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hitung Keuntungan Bisnis</title>
+  <style>
+:root { --bg:#f1f8f2; --card:#fff; --tx:#1f3326; --ac:#2e7d4f; --mut:#5f7a69; --rugi:#c0392b; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--tx); }
+header { background:linear-gradient(135deg,#14532d,#4caf78); color:#fff; padding:24px 16px; text-align:center; }
+header h1 { margin:0 0 4px; } header p { margin:0; opacity:.9; }
+main { max-width:760px; margin:0 auto; padding:16px; display:grid; gap:14px; }
+.kartu { background:var(--card); border-radius:16px; padding:18px; box-shadow:0 2px 10px #0001; }
+.kartu h2 { margin:0 0 12px; font-size:1.1rem; }
+label { display:block; font-size:.88rem; color:var(--mut); margin:10px 0 4px; }
+input { font:inherit; width:100%; padding:9px 12px; border:1px solid #b9dcc6; border-radius:10px; }
+input:focus { outline:2px solid var(--ac); }
+.baris { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; margin-bottom:8px; }
+.baris input { margin:0; }
+button { font:inherit; border:1px solid #b9dcc6; background:#fff; border-radius:999px; padding:8px 14px; cursor:pointer; }
+button:hover { background:var(--ac); color:#fff; border-color:var(--ac); }
+.hasil { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.angka { background:#eef7f0; border-radius:12px; padding:12px 14px; }
+.angka small { color:var(--mut); display:block; }
+.angka b { font-size:1.25rem; }
+.besar { grid-column:1/-1; background:var(--ac); color:#fff; } .besar small { color:#e4f4ea; }
+.besar b { font-size:1.8rem; }
+.besar.rugi { background:var(--rugi); }
+.catatan { text-align:center; color:var(--mut); font-size:.85rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>💰 Hitung Keuntungan Bisnis</h1>
+  <p>Isi angka di bawah, hasil dihitung otomatis</p>
+</header>
+<main>
+  <section class="kartu">
+    <h2>1. Penjualan</h2>
+    <label for="jual">Total penjualan / omzet (Rp)</label>
+    <input id="jual" type="number" min="0" inputmode="numeric" placeholder="mis. 15000000">
+    <label for="hpp">Modal barang / bahan baku (HPP) (Rp)</label>
+    <input id="hpp" type="number" min="0" inputmode="numeric" placeholder="mis. 6000000">
+  </section>
+
+  <section class="kartu">
+    <h2>2. Biaya operasional</h2>
+    <div id="biaya"></div>
+    <button id="tambah" type="button">+ Tambah biaya</button>
+  </section>
+
+  <section class="kartu">
+    <h2>Hasil</h2>
+    <div class="hasil">
+      <div class="angka besar" id="kotakBersih"><small id="labelBersih">Laba bersih</small><b id="bersih">Rp 0</b></div>
+      <div class="angka"><small>Laba kotor (penjualan − HPP)</small><b id="kotor">Rp 0</b></div>
+      <div class="angka"><small>Total biaya operasional</small><b id="totalBiaya">Rp 0</b></div>
+      <div class="angka"><small>Margin laba kotor</small><b id="mKotor">0%</b></div>
+      <div class="angka"><small>Margin laba bersih</small><b id="mBersih">0%</b></div>
+    </div>
+  </section>
+  <p class="catatan">Data tersimpan di browser Anda saja (tidak dikirim ke mana pun). <a href="/">← Kembali ke menu</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const rp = (n) => (n < 0 ? "−" : "") + "Rp " + Math.abs(Math.round(n)).toLocaleString("id-ID");
+const pct = (a, b) => (b > 0 ? ((a / b) * 100).toFixed(1).replace(".", ",") : "0") + "%";
+const num = (v) => Math.max(0, parseFloat(v) || 0);
+const KUNCI = "untung-data";
+
+function tambahBaris(nama = "", jumlah = "") {
+  const d = document.createElement("div");
+  d.className = "baris";
+  d.innerHTML = '<input class="nama" placeholder="Nama biaya (gaji, sewa, listrik…)"><input class="jml" type="number" min="0" inputmode="numeric" placeholder="Rp"><button type="button" aria-label="Hapus">✕</button>';
+  d.querySelector(".nama").value = nama;
+  d.querySelector(".jml").value = jumlah;
+  d.querySelector("button").onclick = () => { d.remove(); hitung(); };
+  $("biaya").appendChild(d);
+}
+
+function hitung() {
+  const jual = num($("jual").value), hpp = num($("hpp").value);
+  const rows = [...document.querySelectorAll(".baris")].map((r) => ({ nama: r.querySelector(".nama").value, jml: r.querySelector(".jml").value }));
+  const biaya = rows.reduce((s, r) => s + num(r.jml), 0);
+  const kotor = jual - hpp, bersih = kotor - biaya;
+  $("kotor").textContent = rp(kotor);
+  $("totalBiaya").textContent = rp(biaya);
+  $("bersih").textContent = rp(bersih);
+  $("labelBersih").textContent = bersih < 0 ? "Rugi bersih" : "Laba bersih";
+  $("kotakBersih").classList.toggle("rugi", bersih < 0);
+  $("mKotor").textContent = pct(kotor, jual);
+  $("mBersih").textContent = pct(bersih, jual);
+  localStorage.setItem(KUNCI, JSON.stringify({ jual: $("jual").value, hpp: $("hpp").value, rows }));
+}
+
+$("tambah").onclick = () => tambahBaris();
+document.addEventListener("input", hitung);
+
+try {
+  const s = JSON.parse(localStorage.getItem(KUNCI) || "null");
+  if (s) { $("jual").value = s.jual; $("hpp").value = s.hpp; s.rows.forEach((r) => tambahBaris(r.nama, r.jml)); }
+} catch {}
+if (!document.querySelector(".baris")) { tambahBaris("Gaji karyawan"); tambahBaris("Sewa tempat"); tambahBaris("Listrik & air"); }
+hitung();
+</script>
+</body>
+</html>

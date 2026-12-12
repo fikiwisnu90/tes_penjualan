@@ -1,0 +1,10 @@
+{
+  "name": "menu-cuaca",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": { "wrangler": "^4" }
+}
