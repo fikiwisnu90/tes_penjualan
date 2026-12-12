@@ -36,8 +36,8 @@ npx wrangler dev
 ```
 ## Setup di Cloudflare (dilakukan manual, belum dijalankan)
 ```bash
-# (database D1 baru harus dibuat dulu; database_id di wrangler.jsonc masih placeholder)
-npx wrangler d1 create tes-penjualan-db       # salin database_id ke wrangler.jsonc (gantikan GANTI-DENGAN-ID-D1)
+# (database tes-penjualan-db sudah dibuat; migrasi dan seed di bawah tetap perlu dijalankan sekali)
+npx wrangler d1 create tes-penjualan-db       # hanya untuk akun lain: salin database_id ke wrangler.jsonc
 npx wrangler d1 migrations apply DB --remote
 node scripts/seed-user.mjs <username> <password> <owner|admin> > seed.sql
 npx wrangler d1 execute DB --remote --file=seed.sql

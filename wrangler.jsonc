@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "tes-penjualan-db",
-      "database_id": "GANTI-DENGAN-ID-D1",
+      "database_id": "0cd623b3-fcff-4202-a351-5e18a8584beb",
       "migrations_dir": "migrations"
     }
   ]
